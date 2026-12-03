@@ -10,7 +10,39 @@ namespace SeamCarving
         public static double[,] CalculateEnergy(RGBPixel[,] imageMatrix)
         {
             // Write your code here
-            throw new NotImplementedException();
+            int height = imageMatrix.GetLength(0);
+            int width = imageMatrix.GetLength(1);
+            double[,] Energy = new double[height, width];
+
+            for (int y = 0; y < height; y++)
+            {
+                int yUp = (Height == 1) ? 0 : ((y == 0) ? Height - 1 : y - 1);
+                int yDown = (Height == 1) ? 0 : ((y == Height - 1) ? 0 : y + 1);
+
+                for (int x = 0; x < width; x++)
+                {
+                    int xLeft = (Width == 1) ? 0 : ((x == 0) ? Width - 1 : x - 1);
+                    int xRight = (Width == 1) ? 0 : ((x == Width - 1) ? 0 : x + 1);
+
+                    RGBPixel left = imageMatrix[y, xLeft];
+                    RGBPixel right = imageMatrix[y, xRight];
+                    RGBPixel up = imageMatrix[yUp, x];
+                    RGBPixel down = imageMatrix[yDown, x];
+
+                    double rx = right.red - left.red;
+                    double bx = right.blue - left.blue;
+                    double gx = right.green - left.green;
+                    double ry = down.red - up.left;
+                    double by = down.blue - up.blue;
+                    double gy = down.green - up.green;
+
+                    double DX2 = (rx * rx) + (bx * bx) + (gx * gx);
+                    double DY2 = (ry * ry) + (by * by) + (by * gy);
+
+                    Energy[y, x] = Math.Sqrt(DX2, DY2);
+                }
+            }
+            return Energy;
         }
 
         // 2. Find minimum vertical seam using Dynamic Programming (returns column index per row, length = Height)
