@@ -7,6 +7,7 @@ namespace SeamCarving
     public class SeamCarvingAlgorithms
     {
         // 1. Calculate Dual-Gradient energy for each pixel in imageMatrix [Height, Width]
+        //Sara
         public static double[,] CalculateEnergy(RGBPixel[,] imageMatrix)
         {
             // Write your code here
@@ -46,10 +47,51 @@ namespace SeamCarving
         }
 
         // 2. Find minimum vertical seam using Dynamic Programming (returns column index per row, length = Height)
+        //Sara
         public static int[] FindVerticalSeam_DP(double[,] energyMatrix)
         {
             // Write your code here
-            throw new NotImplementedException();
+            int height = energyMatrix.GetLength(0);
+            int width = energyMatrix.GetLength(1);
+            double[,] M = new double[height, width];
+            int[,] Parent = new int[height, width];
+
+            for (int x = 0; x < width; x++)
+            {
+                M[0, x] = energyMatrix[0, x];
+            }
+
+            for (int y = 1; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    int bestX = (x > 0) ? x - 1 : x;
+
+                    if (M[y - 1, x] < M[y - 1, bestX])
+                        bestX = x;
+
+                    if (x < width - 1 && M[y - 1, x + 1] < M[y - 1, bestX])
+                        bestX = x + 1;
+
+                    M[y, x] = energyMatrix[y, x] + M[y - 1, bestX];
+                    Parent[y, x] = bestX;
+                }
+            }
+            int minX = 0;
+            for (int x = 1; x < width; x++)
+            {
+                if (M[height - 1, x] < M[height - 1, minX])
+                {
+                    minX = x;
+                }
+            }
+            int[] seam = new int[height];
+            seam[height - 1] = minX;
+            for (int y = height - 2; y >= 0; y--)
+            {
+                seam[y] = Parent[y + 1, seam[y + 1]];
+            }
+            return seam;
         }
 
         // 3. Find minimum vertical seam using DAG Shortest Path (returns column index per row, length = Height)
